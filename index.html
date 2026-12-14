@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Статистика — интерактивная памятка</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263750;--text:#edf4ff;--muted:#a9bad1;--cyan:#55d6e8;--violet:#a995ff;--orange:#ffb86b;--green:#72dfad;--pink:#ff8fab}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1a2b48 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{width:min(1120px,calc(100% - 36px));margin:auto}.hero{padding:64px 0 42px}.eyebrow{color:var(--cyan);font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800}.hero h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1.02;letter-spacing:-.055em;margin:14px 0}.hero p{max-width:680px;color:var(--muted);font-size:1.1rem}.hero-note{display:inline-flex;gap:9px;align-items:center;margin-top:12px;padding:9px 13px;border:1px solid var(--line);border-radius:999px;color:#c9d8ed;font-size:.85rem}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 28px}nav a{color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:.9rem}nav a:hover{color:var(--text);border-color:var(--cyan)}
+.section{padding:30px 0 62px;scroll-margin-top:20px}.section-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}.num{flex:0 0 42px;height:42px;border-radius:13px;background:var(--panel2);display:grid;place-items:center;color:var(--cyan);font-weight:800}.section h2{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;margin:0 0 8px;letter-spacing:-.035em}.section-head p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns: minmax(270px,.82fr) minmax(0,1.35fr);gap:16px;align-items:stretch}.card{background:linear-gradient(145deg,rgba(23,36,58,.96),rgba(17,28,46,.96));border:1px solid var(--line);border-radius:22px;padding:22px;min-width:0}.card h3{margin:0 0 12px;font-size:1.02rem}.theory{display:flex;flex-direction:column;gap:15px}.definition{font-size:1.05rem;color:#e3edfb}.formula{font-family:Georgia,serif;font-size:1.4rem;color:var(--cyan);background:#0b1728;border:1px solid #20344c;border-radius:13px;padding:14px 16px;overflow-x:auto;white-space:nowrap}.small{color:var(--muted);font-size:.9rem}.tip{border-left:3px solid var(--orange);padding:9px 12px;background:#1d2634;border-radius:0 10px 10px 0;color:#d9e3f0;font-size:.9rem}
+.controls{display:grid;gap:15px;margin-top:14px}.control{display:grid;gap:6px}.control-top{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem}.control output{color:var(--text);font-variant-numeric:tabular-nums;font-weight:700}input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}input[type=text]{width:100%;background:#0b1728;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit}.btn{border:1px solid var(--line);background:#1c2b43;color:var(--text);border-radius:10px;padding:9px 13px;cursor:pointer;font:inherit}.btn:hover{border-color:var(--cyan)}.viz{display:flex;flex-direction:column;min-height:330px}.viz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.metric{font-size:clamp(1.8rem,5vw,2.7rem);font-weight:800;letter-spacing:-.05em;color:var(--cyan);font-variant-numeric:tabular-nums}.metric-label{color:var(--muted);font-size:.82rem}.chart{width:100%;height:auto;min-height:230px;display:block;overflow:visible}.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.82rem;margin-top:4px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto}.stat{background:#0c1829;border:1px solid #20334c;border-radius:12px;padding:10px}.stat b{display:block;font-size:1.1rem;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:.76rem}
+.data-row{display:flex;gap:8px;align-items:center}.data-row input{min-width:0}.sorted{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{padding:5px 9px;border-radius:8px;background:#20314a;color:#d9e8fb;font-variant-numeric:tabular-nums;font-size:.85rem}.chip.mid{background:#453b76;color:#fff}.footer{border-top:1px solid var(--line);padding:25px 0 45px;color:var(--muted);font-size:.85rem}
+svg text{font-family:inherit;fill:#9eb1ca;font-size:11px}.axis{stroke:#3a4b64;stroke-width:1}.gridline{stroke:#263750;stroke-dasharray:3 5}.bar{fill:#55d6e8;opacity:.82}.bar-mid{fill:#a995ff}.curve{fill:none;stroke:#55d6e8;stroke-width:3}.shade{fill:#55d6e8;opacity:.2}.meanline{stroke:#ffb86b;stroke-width:2;stroke-dasharray:5 4}.point{fill:#a995ff;stroke:#e7e1ff;stroke-width:1.5}.point-mean{fill:#ffb86b}
+@media(max-width:760px){.hero{padding-top:44px}.grid{grid-template-columns:1fr}.section{padding-bottom:42px}.card{padding:18px}.viz{min-height:290px}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.section-head{gap:10px}.num{flex-basis:36px;height:36px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<nav aria-label="Навигация по темам">
+<a href="#mean">01 Среднее</a><a href="#median">02 Медиана</a><a href="#variance">03 Дисперсия</a><a href="#normal">04 Нормальное распределение</a>
+</nav>
+
+<section class="section" id="mean">
+<div class="section-head"><div class="num">01</div><div><h2>Среднее арифметическое</h2></div></div>
+<div class="grid">
+<article class="card theory">
+<h3>Теория · что это?</h3>
+<div class="definition">Среднее арифметическое — сумма всех наблюдений, разделённая на количество наблюдений. Это условный «центр тяжести» набора чисел.</div>
+<div class="formula">x̄ = (x₁ + x₂ + … + xₙ) / n</div>
+<div class="small"><b>Пример.</b> Для чисел 2, 4, 6 среднее равно 4: сумма 12 делится на 3 наблюдения.</div>
+<div class="tip">Среднее учитывает каждое значение, поэтому один очень большой или маленький результат может заметно его сдвинуть.</div>
+</article>
+<article class="card viz">
+<div class="viz-top"><div><div class="metric" id="meanValue">4,0</div><div class="metric-label">текущее среднее</div></div><span class="small" id="meanCount">3 наблюдения</span></div>
+<div class="control"><div class="control-top"><label for="meanData">Набор чисел (через запятую)</label><button class="btn" id="meanReset">Сбросить</button></div><input id="meanData" type="text" value="2, 4, 6" aria-label="Набор чисел для среднего"></div>
+<svg id="meanChart" class="chart" viewBox="0 0 600 260" role="img" aria-label="Столбцы значений и линия среднего"></svg>
+<div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>Наблюдения</span><span><i class="dot" style="background:var(--orange)"></i>Среднее</span></div>
+<div class="stats"><div class="stat"><b id="meanSum">12</b><span>Сумма</span></div><div class="stat"><b id="meanN">3</b><span>Количество</span></div><div class="stat"><b id="meanRange">2–6</b><span>Диапазон</span></div></div>
+</article>
+</div>
+</section>
+
+<section class="section" id="median">
+<div class="section-head"><div class="num">02</div><div><h2>Медиана</h2></div></div>
+<div class="grid">
+<article class="card theory">
+<h3>Теория · что это?</h3>
+<div class="definition">Медиана — значение, которое делит упорядоченные данные пополам: половина наблюдений не больше неё, половина — не меньше.</div>
+<div class="formula">Me = x₍(n+1)/2₎</div>
+<div class="small">Если наблюдений чётное количество, медиана — среднее двух центральных значений.</div>
+<div class="tip">Медиана устойчива к выбросам. Например, одна экстремально высокая зарплата сильно меняет среднее, но может почти не повлиять на медиану.</div>
+</article>
+<article class="card viz">
+<div class="viz-top"><div><div class="metric" id="medianValue">5</div><div class="metric-label">текущая медиана</div></div><span class="small" id="medianCount">5 наблюдений</span></div>
+<div class="control"><div class="control-top"><label for="medianData">Измените набор чисел</label><button class="btn" id="medianReset">Сбросить</button></div><input id="medianData" type="text" value="2, 4, 5, 8, 20" aria-label="Набор чисел для медианы"></div>
+<div class="small" style="margin-top:14px">Числа автоматически сортируются по возрастанию. Центральное значение выделено.</div>
+<div id="medianChips" class="sorted" aria-live="polite"></div>
+<svg id="medianChart" class="chart" viewBox="0 0 600 190" role="img" aria-label="Упорядоченные значения и выделенная медиана"></svg>
+<div class="stats"><div class="stat"><b id="medianLow">2</b><span>Минимум</span></div><div class="stat"><b id="medianHigh">20</b><span>Максимум</span></div><div class="stat"><b id="medianN">5</b><span>Количество</span></div></div>
+</article>
+</div>
+</section>
+
+<section class="section" id="variance">
+<div class="section-head"><div class="num">03</div><div><h2>Дисперсия</h2></div></div>
+<div class="grid">
+<article class="card theory">
+<h3>Теория · что это?</h3>
+<div class="definition">Дисперсия — среднее арифметическое квадратов отклонений каждого значения от среднего. Она измеряет разброс данных.</div>
+<div class="formula">σ² = Σ(xᵢ − x̄)² / n</div>
+<div class="small">Здесь показана дисперсия генеральной совокупности (деление на n). Для выборочной несмещённой оценки обычно используют деление на n − 1.</div>
+<div class="tip">Чем больше дисперсия, тем сильнее значения разбросаны. Единицы измерения дисперсии — квадрат исходных единиц.</div>
+</article>
+<article class="card viz">
+<div class="viz-top"><div><div class="metric" id="varianceValue">4,0</div><div class="metric-label">дисперсия набора</div></div><span class="small">Среднее фиксировано</span></div>
+<div class="controls">
+<div class="control"><div class="control-top"><label for="spread">Разброс значений</label><output id="spreadOut">2,0</output></div><input id="spread" type="range" min="0" max="10" step=".1" value="2"></div>
+<div class="control"><div class="control-top"><label for="varianceCenter">Центр набора</label><output id="centerOut">10</output></div><input id="varianceCenter" type="range" min="0" max="20" step="1" value="10"></div>
+</div>
+<svg id="varianceChart" class="chart" viewBox="0 0 600 250" role="img" aria-label="Точки данных, среднее и отклонения от среднего"></svg>
+<div class="legend"><span><i class="dot" style="background:var(--violet)"></i>Значения</span><span><i class="dot" style="background:var(--orange)"></i>Среднее</span></div>
+<div class="stats"><div class="stat"><b id="varianceMean">10</b><span>Среднее</span></div><div class="stat"><b id="varianceStd">2,0</b><span>Стандартное отклонение</span></div><div class="stat"><b id="varianceRange">8–12</b><span>Крайние значения</span></div></div>
+</article>
+</div>
+</section>
+
+<section class="section" id="normal">
+<div class="section-head"><div class="num">04</div><div><h2>Нормальное распределение</h2></div></div>
+<div class="grid">
+<article class="card theory">
+<h3>Теория · что это?</h3>
+<div class="definition">Нормальное распределение — непрерывное вероятностное распределение, симметричное относительно среднего. Большинство значений находится около центра, а редкие — далеко от него.</div>
+<div class="formula">f(x) = 1/(σ√(2π)) · e<sup>−(x−μ)²/(2σ²)</sup></div>
+<div class="small">μ — среднее (центр колокола), σ — стандартное отклонение (ширина). Площадь под всей кривой равна 1, то есть 100% вероятности.</div>
+<div class="tip">Эмпирическое правило: около 68% значений лежат в пределах μ ± 1σ, 95% — μ ± 2σ, 99,7% — μ ± 3σ.</div>
+</article>
+<article class="card viz">
+<div class="viz-top"><div><div class="metric" id="normalPercent">68,3%</div><div class="metric-label">доля в диапазоне μ ± 1σ</div></div><span class="small">Правило 68–95–99,7</span></div>
+<div class="controls">
+<div class="control"><div class="control-top"><label for="mu">Среднее μ</label><output id="muOut">0</output></div><input id="mu" type="range" min="-5" max="5" step=".1" value="0"></div>
+<div class="control"><div class="control-top"><label for="sigma">Стандартное отклонение σ</label><output id="sigmaOut">1</output></div><input id="sigma" type="range" min=".3" max="3" step=".1" value="1"></div>
+<div class="control"><div class="control-top"><label for="zRange">Подсветить диапазон: ± сколько σ</label><output id="zOut">1σ</output></div><input id="zRange" type="range" min=".5" max="3" step=".5" value="1"></div>
+</div>
+<svg id="normalChart" class="chart" viewBox="0 0 600 260" role="img" aria-label="Кривая нормального распределения с выделенной областью"></svg>
+<div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>Плотность вероятности</span><span><i class="dot" style="background:var(--violet)"></i>Выбранная область</span></div>
+<div class="stats"><div class="stat"><b id="normalLeft">−1</b><span>Левая граница</span></div><div class="stat"><b id="normalRight">1</b><span>Правая граница</span></div><div class="stat"><b id="normalWidth">2σ</b><span>Ширина интервала</span></div></div>
+</article>
+</div>
+</section>
+</main>
+<footer class="wrap footer">Интерактивная памятка по математической статистике · Формулы и графики предназначены для обучения.</footer>
+<script>
+const fmt=(x,d=1)=>Number(x).toLocaleString('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d});
+const parseData=(s)=>s.split(/[;,\\s]+/).filter(Boolean).map(Number).filter(Number.isFinite).slice(0,30);
+const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function svgBase(w,h){return `<line class="axis" x1="42" y1="${h-28}" x2="${w-14}" y2="${h-28}"/>`;}
+function showInvalid(prefix){document.getElementById(prefix+'Value').textContent='—';}
+function drawMean(){
+ const a=parseData(document.getElementById('meanData').value); if(!a.length){showInvalid('mean');return}
+ const sum=a.reduce((x,y)=>x+y,0),m=sum/a.length,min=Math.min(...a),max=Math.max(...a);
+ document.getElementById('meanValue').textContent=fmt(m);document.getElementById('meanCount').textContent=a.length+' наблюдений';
+ document.getElementById('meanSum').textContent=fmt(sum);document.getElementById('meanN').textContent=a.length;document.getElementById('meanRange').textContent=fmt(min)+'–'+fmt(max);
+ const w=600,h=260,left=48,right=18,top=20,bottom=32,lo=Math.min(0,min,m),hi=Math.max(1,max,m),pad=(hi-lo||1)*.12,yl=lo-pad,yh=hi+pad;
+ const y=v=>top+(yh-v)/(yh-yl)*(h-top-bottom),slot=(w-left-right)/a.length,bw=Math.min(38,slot*.62);
+ let s=svgBase(w,h)+`<line class="meanline" x1="${left}" y1="${y(m)}" x2="${w-right}" y2="${y(m)}"/><text x="${w-right-4}" y="${y(m)-7}" text-anchor="end" fill="#ffb86b">x̄ = ${fmt(m)}</text>`;
+ a.forEach((v,i)=>{let x=left+i*slot+(slot-bw)/2,yy=y(v);s+=`<rect class="bar" x="${x}" y="${Math.min(yy,y(0))}" width="${bw}" height="${Math.max(2,Math.abs(y(0)-yy))}" rx="5"/><text x="${x+bw/2}" y="${h-9}" text-anchor="middle">${i+1}</text><text x="${x+bw/2}" y="${yy-7}" text-anchor="middle">${fmt(v)}</text>`});
+ document.getElementById('meanChart').innerHTML=s;
+}
+function drawMedian(){
+ const a=parseData(document.getElementById('medianData').value).sort((x,y)=>x-y);if(!a.length){showInvalid('median');return}
+ const n=a.length,m=n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;
+ document.getElementById('medianValue').textContent=fmt(m);document.getElementById('medianCount').textContent=n+' наблюдений';
+ document.getElementById('medianLow').textContent=fmt(a[0]);document.getElementById('medianHigh').textContent=fmt(a[n-1]);document.getElementById('medianN').textContent=n;
+ document.getElementById('medianChips').innerHTML=a.map((v,i)=>`<span class="chip ${n%2?i===(n-1)/2:(i===n/2-1||i===n/2)?'mid':''}">${fmt(v)}</span>`).join('');
+ const w=600,h=190,left=40,right=22,slot=(w-left-right)/n,lo=Math.min(0,a[0]),hi=Math.max(1,a[n-1]),pad=(hi-lo||1)*.12,y=v=>40+(hi+pad-v)/(hi-lo+2*pad)*90;
+ let s=svgBase(w,h);a.forEach((v,i)=>{let x=left+i*slot+slot/2,mid=n%2?i===(n-1)/2:(i===n/2-1||i===n/2);s+=`<line x1="${x}" y1="${y(v)}" x2="${x}" y2="${h-28}" stroke="${mid?'#a995ff':'#55d6e8'}" stroke-width="2" opacity=".65"/><circle cx="${x}" cy="${y(v)}" r="${mid?8:6}" class="${mid?'point':'bar-mid'}"/><text x="${x}" y="${y(v)-13}" text-anchor="middle">${fmt(v)}</text>`});
+ s+=`<text x="${w/2}" y="178" text-anchor="middle" fill="#a995ff">Медиана = ${fmt(m)}</text>`;document.getElementById('medianChart').innerHTML=s;
+}
+function drawVariance(){
+ const spread=+document.getElementById('spread').value,c=+document.getElementById('varianceCenter').value;
+ document.getElementById('spreadOut').textContent=fmt(spread);document.getElementById('centerOut').textContent=fmt(c,0);
+ const offsets=[-2,-1,0,1,2],a=offsets.map(v=>c+v*spread),variance=a.reduce((s,v)=>s+(v-c)**2,0)/a.length,sd=Math.sqrt(variance);
+ document.getElementById('varianceValue').textContent=fmt(variance);document.getElementById('varianceMean').textContent=fmt(c);document.getElementById('varianceStd').textContent=fmt(sd);document.getElementById('varianceRange').textContent=fmt(a[0])+'–'+fmt(a[4]);
+ const w=600,h=250,left=48,right=18,top=25,bottom=34,lo=Math.min(0,a[0],c),hi=Math.max(1,a[4],c),pad=(hi-lo||1)*.18,yl=lo-pad,yh=hi+pad,y=v=>top+(yh-v)/(yh-yl)*(h-top-bottom),x=i=>left+i*(w-left-right)/4;
+ let s=svgBase(w,h)+`<line class="meanline" x1="${left}" y1="${y(c)}" x2="${w-right}" y2="${y(c)}"/><text x="${w-right-4}" y="${y(c)-8}" text-anchor="end">среднее ${fmt(c)}</text>`;
+ a.forEach((v,i)=>{s+=`<line x1="${x(i)}" y1="${y(v)}" x2="${x(i)}" y2="${y(c)}" stroke="#a995ff" stroke-width="3" opacity=".65"/><circle cx="${x(i)}" cy="${y(v)}" r="7" class="point"/><text x="${x(i)}" y="${h-9}" text-anchor="middle">${fmt(v)}</text>`});
+ document.getElementById('varianceChart').innerHTML=s;
+}
+function erf(x){const sign=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return sign*y}
+function drawNormal(){
+ const mu=+document.getElementById('mu').value,sd=+document.getElementById('sigma').value,z=+document.getElementById('zRange').value;
+ document.getElementById('muOut').textContent=fmt(mu);document.getElementById('sigmaOut').textContent=fmt(sd);document.getElementById('zOut').textContent=fmt(z,1)+'σ';
+ const l=mu-z*sd,r=mu+z*sd,pct=erf(z/Math.sqrt(2))*100;
+ document.getElementById('normalPercent').textContent=fmt(pct,1)+'%';document.getElementById('normalLeft').textContent=fmt(l);document.getElementById('normalRight').textContent=fmt(r);document.getElementById('normalWidth').textContent=fmt(2*z,1)+'σ';
+ const w=600,h=260,left=44,right=18,top=18,bottom=34,xmin=mu-4*sd,xmax=mu+4*sd, ymax=1/(sd*Math.sqrt(2*Math.PI))*1.13;
+ const X=x=>left+(x-xmin)/(xmax-xmin)*(w-left-right),Y=y=>h-bottom-y/ymax*(h-top-bottom),pdf=x=>Math.exp(-.5*((x-mu)/sd)**2)/(sd*Math.sqrt(2*Math.PI));
+ let curve='',shade=`M ${X(l)} ${Y(0)} `;
+ for(let i=0;i<=180;i++){let x=l+(r-l)*i/180;shade+=`L ${X(x)} ${Y(pdf(x))} `}shade+=`L ${X(r)} ${Y(0)} Z`;
+ for(let i=0;i<=240;i++){let x=xmin+(xmax-xmin)*i/240;curve+=(i?'L':'M')+` ${X(x)} ${Y(pdf(x))} `}
+ let s=svgBase(w,h)+`<path class="shade" d="${shade}"/><path class="curve" d="${curve}"/><line class="meanline" x1="${X(mu)}" y1="${Y(pdf(mu))}" x2="${X(mu)}" y2="${Y(0)}"/>`;
+ for(let k=-4;k<=4;k++){let x=mu+k*sd;s+=`<line class="gridline" x1="${X(x)}" y1="${top}" x2="${X(x)}" y2="${h-bottom}"/><text x="${X(x)}" y="${h-9}" text-anchor="middle">${k===0?'μ':k+'σ'}</text>`}
+ s+=`<text x="${X(mu)}" y="${Y(pdf(mu))-8}" text-anchor="middle">центр</text>`;document.getElementById('normalChart').innerHTML=s;
+}
+document.getElementById('meanData').addEventListener('input',drawMean);document.getElementById('medianData').addEventListener('input',drawMedian);
+document.getElementById('meanReset').onclick=()=>{document.getElementById('meanData').value='2, 4, 6';drawMean()};
+document.getElementById('medianReset').onclick=()=>{document.getElementById('medianData').value='2, 4, 5, 8, 20';drawMedian()};
+['spread','varianceCenter'].forEach(id=>document.getElementById(id).addEventListener('input',drawVariance));
+['mu','sigma','zRange'].forEach(id=>document.getElementById(id).addEventListener('input',drawNormal));
+drawMean();drawMedian();drawVariance();drawNormal();
+</script>
+</body>
+</html>
