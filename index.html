@@ -89,27 +89,6 @@ svg text{font-family:inherit;fill:#9eb1ca;font-size:11px}.axis{stroke:#3a4b64;st
 </div>
 </section>
 
-<section class="section" id="normal">
-<div class="section-head"><div class="num">04</div><div><h2>Нормальное распределение</h2></div></div>
-<div class="grid">
-<article class="card theory">
-<h3>Теория · что это?</h3>
-<div class="definition">Нормальное распределение — непрерывное вероятностное распределение, симметричное относительно среднего. Большинство значений находится около центра, а редкие — далеко от него.</div>
-<div class="formula">f(x) = 1/(σ√(2π)) · e<sup>−(x−μ)²/(2σ²)</sup></div>
-<div class="small">μ — среднее (центр колокола), σ — стандартное отклонение (ширина). Площадь под всей кривой равна 1, то есть 100% вероятности.</div>
-<div class="tip">Эмпирическое правило: около 68% значений лежат в пределах μ ± 1σ, 95% — μ ± 2σ, 99,7% — μ ± 3σ.</div>
-</article>
-<article class="card viz">
-<div class="viz-top"><div><div class="metric" id="normalPercent">68,3%</div><div class="metric-label">доля в диапазоне μ ± 1σ</div></div><span class="small">Правило 68–95–99,7</span></div>
-<div class="controls">
-<div class="control"><div class="control-top"><label for="mu">Среднее μ</label><output id="muOut">0</output></div><input id="mu" type="range" min="-5" max="5" step=".1" value="0"></div>
-<div class="control"><div class="control-top"><label for="sigma">Стандартное отклонение σ</label><output id="sigmaOut">1</output></div><input id="sigma" type="range" min=".3" max="3" step=".1" value="1"></div>
-<div class="control"><div class="control-top"><label for="zRange">Подсветить диапазон: ± сколько σ</label><output id="zOut">1σ</output></div><input id="zRange" type="range" min=".5" max="3" step=".5" value="1"></div>
-</div>
-<svg id="normalChart" class="chart" viewBox="0 0 600 260" role="img" aria-label="Кривая нормального распределения с выделенной областью"></svg>
-<div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>Плотность вероятности</span><span><i class="dot" style="background:var(--violet)"></i>Выбранная область</span></div>
-<div class="stats"><div class="stat"><b id="normalLeft">−1</b><span>Левая граница</span></div><div class="stat"><b id="normalRight">1</b><span>Правая граница</span></div><div class="stat"><b id="normalWidth">2σ</b><span>Ширина интервала</span></div></div>
-</article>
 </div>
 </section>
 </main>
